@@ -558,11 +558,11 @@ img {
 .loading {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 2147483000;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--sp-black);
+  background-color: #000; /* same as the clip's own background */
 }
 
 .loadingIn {
@@ -689,4 +689,16 @@ section.open-position .op-list.gap-left {
 
 .gap-left.pr-0 {
   padding-right: 0;
+}
+
+.loadingVideo {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  display: block;
+}
+
+.loadingFade {
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }

@@ -4,6 +4,7 @@ import "./globals.css";
 import "./custom.css";
 import "./responsive.css";
 import LenisProvider from "./components/LenisProvider";
+import LoaderHost from "./components/LoaderHost";
 import Header from './components/Header';
 import Footer from './components/Footer';
 import AnimationProvider from "./components/AnimationProvider"
@@ -43,6 +44,7 @@ export default function RootLayout({ children }) {
         <link rel="shortcut icon" href="../public/images/favicon20.png" type="image/x-icon" />
       </head>
       <body suppressHydrationWarning>
+        <LoaderHost />
         <SideRailVisibilityWatcher />
         <Header />
         {/* <LenisProvider><main><AnimationProvider />{children}</main></LenisProvider> */}

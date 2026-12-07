@@ -3972,7 +3972,10 @@ section#content-inner-resources .home-bestselling-products__viewport {
 }
 
 #paid-course-faq .product-category-faq__inner h2,
-section#founders-faq .product-category-faq__inner h2 {
+section#founders-faq .product-category-faq__inner h2,
+section#agency-freelancer-faq .product-category-faq__inner h2,
+section#business-owners-faq .product-category-faq__inner h2,
+section#students-faq .product-category-faq__inner h2 {
   text-align: center;
   margin-bottom: 15px;
 }

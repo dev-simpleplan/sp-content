@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getImageUrl } from "./getImageUrl";
+import { watchPointerOnScroll } from "../lib/pointerOnScroll";
 
 function richTextToString(value) {
   if (typeof value === "string") return value;
@@ -43,6 +44,26 @@ export default function BestsellingProducts({ id, data }) {
     () => categories[0]?.products || [],
     [categories]
   );
+
+  const showCursor = useCallback((card, x, y) => {
+    const viewport = viewportRef.current;
+    const cursor = cursorRef.current;
+    if (!viewport || !cursor) return;
+
+    const bounds = viewport.getBoundingClientRect();
+    mousePos.current = { x, y };
+    activeCard.current = card;
+    isCursorActive.current = true;
+    cursor.classList.add("active");
+    cursorPos.current = { x: x - bounds.left - 75, y: y - bounds.top - 75 };
+    cursor.style.transform = `translate3d(${cursorPos.current.x}px, ${cursorPos.current.y}px, 0)`;
+  }, []);
+
+  const hideCursor = useCallback(() => {
+    isCursorActive.current = false;
+    activeCard.current = null;
+    cursorRef.current?.classList.remove("active");
+  }, []);
 
   useEffect(() => {
     const updateVisibleCount = () => {
@@ -111,13 +132,25 @@ export default function BestsellingProducts({ id, data }) {
   };
   rafId.current = requestAnimationFrame(updateCursorPosition);
 
+  // Page scrolled under a resting mouse: show/hide the cursor anyway.
+  const stopScrollWatch = watchPointerOnScroll(viewport, (inside, p) => {
+    const card = inside
+      ? document.elementFromPoint(p.x, p.y)?.closest(".bestselling-product-card")
+      : null;
+    if (!card) hideCursor();
+    else if (card !== activeCard.current || !isCursorActive.current)
+      showCursor(card, p.x, p.y);
+    else mousePos.current = { x: p.x, y: p.y };
+  });
+
   return () => {
+    stopScrollWatch();
     isCursorActive.current = false;
     activeCard.current = null;
     cursor.classList.remove("active");
     cancelAnimationFrame(rafId.current);
   };
-}, [hasMouse]);
+}, [hasMouse, showCursor, hideCursor]);
 
   if (!data || !categories.length) return null;
 
@@ -155,28 +188,13 @@ export default function BestsellingProducts({ id, data }) {
                 className="bestselling-product-card"
                 href={product.cta_link && product.cta_link !== "#" ? product.cta_link : "#"}
                 key={product.id}
-                onMouseEnter={(event) => {
-                const viewport = viewportRef.current;
-                if (!hasMouse || !viewport || !cursorRef.current) return;
-                  const bounds = viewport.getBoundingClientRect();
-                  mousePos.current = { x: event.clientX, y: event.clientY };
-                  activeCard.current = event.currentTarget;
-                  isCursorActive.current = true;
-                  cursorRef.current?.classList.add("active");
-                  cursorPos.current = {
-                    x: event.clientX - bounds.left - 75,
-                    y: event.clientY - bounds.top - 75,
-                  };
-                  cursorRef.current.style.transform = `translate3d(${cursorPos.current.x}px, ${cursorPos.current.y}px, 0)`;
-                }}
+                onMouseEnter={(event) =>
+                  showCursor(event.currentTarget, event.clientX, event.clientY)
+                }
                 onMouseMove={(event) => {
                   mousePos.current = { x: event.clientX, y: event.clientY };
                 }}
-                onMouseLeave={() => {
-                  isCursorActive.current = false;
-                  activeCard.current = null;
-                  cursorRef.current?.classList.remove("active");
-                }}
+                onMouseLeave={hideCursor}
               >
               <div className="bestselling-product-card__image">
                 {product.image && (

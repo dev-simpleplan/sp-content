@@ -443,6 +443,15 @@
   }
 }
 
+/* Short screens (phones in landscape): keep the text clear of the header
+   and let the section grow with its content instead of cutting it. */
+@media screen and (max-height: 500px) {
+  section.home-banner {
+    padding-top: 110px;
+    padding-bottom: 50px;
+  }
+}
+
 /* ── Home Banner ──────────────────────────────────────────── */
 .home-banner {
   background-color: var(--sp-red);
@@ -450,7 +459,11 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 160px 40px 0px;
+  padding: 160px 40px 100px;
+  /* svh: stays one screen tall even while mobile browser bars show/hide.
+     Never use a fixed height here, or long content overflows the section. */
+  min-height: 100vh;
+  min-height: 100svh;
 }
 
 .home-banner-in h1 {
@@ -5117,8 +5130,11 @@ a.custom-btn.cta {
     padding: 60px 60px 60px 0px;
   }
 
+  /* Tablets and phones: size the banner by its content instead of forcing a
+     full screen, which looks oversized on tall small screens. */
   .home-banner {
     padding: 180px 40px 100px;
+    min-height: 0;
   }
 
   .approach-sec-in {
@@ -5167,8 +5183,7 @@ a.custom-btn.cta {
   }
 
   .home-banner {
-    padding: 150px 40px 60px;
-    height: auto;
+    padding: 150px 40px 80px;
   }
 }
 

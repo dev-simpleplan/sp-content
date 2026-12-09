@@ -1,9 +1,13 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { getImageUrl } from "./getImageUrl";
+
+// Pause between the page being ready and the panels opening.
+const REVEAL_DELAY_MS = 300;
+const LOADER_WAIT_MAX_MS = 4000;
 
 function getYoutubeId(url) {
   if (!url) return "";
@@ -38,8 +42,6 @@ export default function CompanyBanner({ id, data, loading }) {
   const bottomPanel = useRef(null);
   const videoRef = useRef(null);
 
-  const [mediaLoaded, setMediaLoaded] = useState(false);
-
   const rawVideoUrl = data?.video_link || "";
   const videoId = getYoutubeId(rawVideoUrl);
   const isFile = !videoId && isDirectVideo(rawVideoUrl);
@@ -50,10 +52,6 @@ export default function CompanyBanner({ id, data, loading }) {
     : "";
 
   const hasVideo = !!videoId || isFile;
-
-  const handleMediaLoad = () => {
-    setMediaLoaded(true);
-  };
 
   // Autoplay Strapi uploaded video after the video element mounts.
   useEffect(() => {
@@ -70,12 +68,19 @@ export default function CompanyBanner({ id, data, loading }) {
     });
   }, [isFile, fileUrl]);
 
-  // GSAP banner reveal animation.
+  // GSAP banner reveal animation. It starts REVEAL_DELAY_MS after the page
+  // is ready (data loaded and the site loader gone) and does not wait for
+  // the video, so the red panels never sit there blank for seconds. The
+  // video keeps loading underneath and is already playing as they open.
   useEffect(() => {
-    if (loading || !mediaLoaded) return;
+    if (loading) return;
 
-    const timer = setTimeout(() => {
-      const tl = gsap.timeline();
+    let revealTimer;
+    let tl;
+    const startedAt = Date.now();
+
+    const reveal = () => {
+      tl = gsap.timeline();
 
       tl.to(topPanel.current, {
         yPercent: -100,
@@ -92,10 +97,24 @@ export default function CompanyBanner({ id, data, loading }) {
         },
         "<"
       );
-    }, 50);
+    };
 
-    return () => clearTimeout(timer);
-  }, [loading, mediaLoaded]);
+    // Wait for the site loader (a `.loading` element) to leave, but never
+    // longer than LOADER_WAIT_MAX_MS in case it is stuck.
+    const poll = setInterval(() => {
+      const loaderGone = !document.querySelector(".loading");
+      if (!loaderGone && Date.now() - startedAt < LOADER_WAIT_MAX_MS) return;
+
+      clearInterval(poll);
+      revealTimer = setTimeout(reveal, REVEAL_DELAY_MS);
+    }, 100);
+
+    return () => {
+      clearInterval(poll);
+      clearTimeout(revealTimer);
+      tl?.kill();
+    };
+  }, [loading]);
 
   return (
     <section className="company-banner" id={id}>
@@ -111,7 +130,6 @@ export default function CompanyBanner({ id, data, loading }) {
             title={title || "Company Banner Video"}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
-            onLoad={handleMediaLoad}
           />
         )}
 
@@ -124,7 +142,6 @@ export default function CompanyBanner({ id, data, loading }) {
             playsInline
             loop
             preload="auto"
-            onLoadedData={handleMediaLoad}
             title={title || "Company Banner Video"}
           />
         )}
@@ -133,7 +150,6 @@ export default function CompanyBanner({ id, data, loading }) {
           <img
             src={imageSrc}
             alt={title || "Company Banner"}
-            onLoad={handleMediaLoad}
           />
         )}
 

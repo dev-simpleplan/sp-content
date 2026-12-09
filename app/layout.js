@@ -9,6 +9,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import AnimationProvider from "./components/AnimationProvider"
 import SideRailVisibilityWatcher from "./components/SideRailVisibilityWatcher";
+import ExternalLinks from "./components/ExternalLinks";
 import { PreFooterProvider } from "./context/PreFooterContext";
 
 const aspekta = localFont({
@@ -45,6 +46,7 @@ export default function RootLayout({ children }) {
       </head>
       <body suppressHydrationWarning>
         <LoaderHost />
+        <ExternalLinks />
         <SideRailVisibilityWatcher />
         <Header />
         {/* <LenisProvider><main><AnimationProvider />{children}</main></LenisProvider> */}

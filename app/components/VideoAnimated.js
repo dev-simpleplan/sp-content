@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getImageUrl } from "./getImageUrl";
+import "./VideoAnimated.css";
 
 export default function VideoAnimated({ id, data }) {
   const sectionRef = useRef(null);
@@ -77,7 +78,9 @@ export default function VideoAnimated({ id, data }) {
 
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 768px)", () => {
+    // Pinned scale-up only on screens >= 768px and when motion is welcome;
+    // otherwise the CSS shows a plain static video.
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const ctx = gsap.context(() => {
         gsap.fromTo(
           frameRef.current,
@@ -92,6 +95,8 @@ export default function VideoAnimated({ id, data }) {
               start: "top bottom",
               end: "top top",
               scrub: true,
+              // "30vh" is turned into pixels once; redo it on resize/rotate
+              invalidateOnRefresh: true,
             },
           }
         );
@@ -123,16 +128,16 @@ export default function VideoAnimated({ id, data }) {
   return (
     <section
       ref={sectionRef}
-      className="video-animated-section"
+      className="va-section"
       id={id}
       data-sticky-section
     >
-      <div className="video-animated-sticky">
-        <div ref={frameRef} className="video-animated-frame">
+      <div className="va-sticky">
+        <div ref={frameRef} className="va-frame">
           <div
             data-hide-side-rails
             ref={innerRef}
-            className="video-animated-inner"
+            className="va-inner"
             style={
               thumbnail
                 ? {
@@ -165,7 +170,7 @@ export default function VideoAnimated({ id, data }) {
                 pause — leaving only our corner button visible/clickable. */}
             {!isPlaying && (
               <div
-                className="video-pause-overlay"
+                className="va-pause-overlay"
                 aria-hidden="true"
                 style={
                   thumbnail
@@ -180,7 +185,7 @@ export default function VideoAnimated({ id, data }) {
             )}
 
             <button
-              className="video-play-btn"
+              className="va-play-btn"
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause" : "Play"}
             >

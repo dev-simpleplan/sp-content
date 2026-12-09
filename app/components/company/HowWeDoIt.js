@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -10,7 +10,13 @@ export default function HowWeDoIt({ id, data }) {
 
   const standardCard = data?.standards || [];
 
-  useEffect(() => {
+  // useLayoutEffect (not useEffect) on purpose: GSAP's pin wraps this <section>
+  // in a `.pin-spacer` div. When the page is left, React removes the section
+  // from its original parent; a plain useEffect cleans up only AFTER that, so
+  // the section is still inside the spacer and React throws "removeChild: the
+  // node to be removed is not a child of this node". A layout-effect cleanup
+  // runs before React touches the DOM, so the pin is undone in time.
+  useLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section || !standardCard.length) return;
 

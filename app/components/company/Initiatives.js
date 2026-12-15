@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getImageUrl } from "../getImageUrl";
+import { useVideoAutoPause } from "../../lib/useVideoAutoPause";
 
 const PLAY_ICON = (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -70,6 +71,7 @@ function MediaBlock({ image, videoUrl, alt }) {
   const videoRef = useRef(null);
   const youTubePlayerRef = useRef(null);
   const youTubeContainerRef = useRef(null);
+  const wrapRef = useRef(null);
 
   const youTubeId = videoUrl ? getYouTubeId(videoUrl) : null;
   const isDirectVideoFile = Boolean(videoUrl) && !youTubeId;
@@ -96,7 +98,12 @@ function MediaBlock({ image, videoUrl, alt }) {
         playerVars: { autoplay: 1, playsinline: 1 },
         events: {
           onStateChange: (event) => {
-            if (event.data === window.YT.PlayerState.ENDED) {
+            // ended, or paused (by the visitor / by scrolling away): go back
+            // to the thumbnail instead of leaving a frozen frame.
+            if (
+              event.data === window.YT.PlayerState.ENDED ||
+              event.data === window.YT.PlayerState.PAUSED
+            ) {
               setPlaying(false);
             }
           },
@@ -111,11 +118,19 @@ function MediaBlock({ image, videoUrl, alt }) {
     };
   }, [playing, youTubeId]);
 
+  // Scrolled out of view: stop and show the thumbnail again; the visitor
+  // presses play to start again.
+  useVideoAutoPause(wrapRef, () => {
+    if (!playing) return;
+    if (youTubeId) setPlaying(false);
+    else videoRef.current?.pause();
+  });
+
   if (!videoUrl && !image) return null;
 
   if (youTubeId) {
     return (
-      <div className="for-good-video-wrap">
+      <div ref={wrapRef} className="for-good-video-wrap">
         {playing ? (
           <div className="img yt-player-wrap">
             <div ref={youTubeContainerRef} className="yt-player" />
@@ -138,7 +153,7 @@ function MediaBlock({ image, videoUrl, alt }) {
   }
 
   if (isDirectVideoFile || isUploadedVideoFallback) {
-    const src = isDirectVideoFile ? videoUrl : getImageUrl(image);
+    const src = isDirectVideoFile ? getImageUrl({ url: videoUrl }) : getImageUrl(image);
     const poster = isDirectVideoFile ? thumbnailUrl : undefined;
 
     const handlePlay = async () => {
@@ -159,7 +174,7 @@ function MediaBlock({ image, videoUrl, alt }) {
     };
 
     return (
-      <div className="for-good-video-wrap">
+      <div ref={wrapRef} className="for-good-video-wrap">
         <video
           ref={videoRef}
           src={src}
@@ -168,8 +183,29 @@ function MediaBlock({ image, videoUrl, alt }) {
           playsInline
           preload="metadata"
           controls={playing}
+          onPause={() => {
+            // paused (not just ended): thumbnail back, position kept
+            if (!videoRef.current?.ended) setPlaying(false);
+          }}
           onEnded={handleEnded}
         />
+
+        {/* A paused <video> would otherwise show a frozen frame. */}
+        {!playing && poster && (
+          <img
+            src={poster}
+            alt=""
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              pointerEvents: "none",
+            }}
+          />
+        )}
 
         {!playing && (
           <button

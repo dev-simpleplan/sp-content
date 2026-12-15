@@ -25,7 +25,7 @@ const Card = ({ b }) => {
         />
       </div>
       <div className="block-box-content">
-        <h4>{b.title}</h4>
+        {b.title && <h3>{b.title}</h3>}
         <p>{extractText(b.description)}</p>
         {b.cta_link && (
           <a

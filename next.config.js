@@ -2,6 +2,13 @@
 const nextConfig = {
   /* config options here */
 
+  // Safety net: stray links to routes that don't exist land on the real page.
+  async redirects() {
+    return [
+      { source: "/contact-us", destination: "/contact", permanent: true },
+    ];
+  },
+
   async headers() {
     return [
       {

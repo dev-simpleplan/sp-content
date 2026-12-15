@@ -21,7 +21,7 @@ const Card = ({ b }) => {
           ))}
         </div>
 
-        <h4>{b.title}</h4>
+        {b.title && <h3>{b.title}</h3>}
       </div>
 
       <p className="split-reveal">{b.description?.[0]?.children?.[0]?.text}</p>

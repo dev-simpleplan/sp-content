@@ -97,7 +97,7 @@ const tickerImages = [...images, ...images];
             </div>
 
             <div className="bucket-right">
-              <h5>services we’ve Provided</h5>
+              <h3>services we’ve Provided</h3>
 
               <ul>
                 {data?.we_provided?.map((item) => (

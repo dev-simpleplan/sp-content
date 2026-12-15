@@ -747,6 +747,8 @@ section#content-inner-resources .home-bestselling-products__viewport {
 
 .home-bestselling-card {
   flex: 0 0 calc((100% - 28px) / 3);
+  display: flex;
+  flex-direction: column;
 }
 
 .home-bestselling-card__image {
@@ -764,6 +766,17 @@ section#content-inner-resources .home-bestselling-products__viewport {
 .home-bestselling-card__content {
   padding: 0px;
   margin-top: 15px;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.home-bestselling-card__content > h3 {
+  flex: 1 1 auto;
+}
+
+.home-bestselling-card__content > a {
+  margin-top: auto;
 }
 
 .home-bestselling-card__rating {
@@ -1436,7 +1449,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
   background-color: var(--sp-red);
 }
 
-.service-we-are-proud .wap-text h5 {
+.service-we-are-proud .wap-text h3 {
   font-family: var(--font-aspekta);
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -1543,7 +1556,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
   aspect-ratio: 408/305;
 }
 
-.our-approach .block-box h4 {
+.our-approach .block-box h3 {
   font-family: var(--font-aspekta);
   font-size: 24px;
   font-style: normal;
@@ -1554,7 +1567,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
   margin-bottom: 8px; */
 }
 
-#product-about-deliverables .block-box h4 {
+#product-about-deliverables .block-box h3 {
   font-family: var(--font-aspekta);
   font-size: 24px;
   font-style: normal;
@@ -1690,7 +1703,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
 }
 
 /* number */
-.counter-block h2 {
+.counter-block .counter-num {
   font-family: var(--newsreader);
   font-style: italic;
   font-weight: 300;
@@ -1718,14 +1731,14 @@ section#content-inner-resources .home-bestselling-products__viewport {
 }
 
 /* stagger per block */
-.counter-block:nth-child(1) h2,
+.counter-block:nth-child(1) .counter-num,
 .counter-block:nth-child(1) p {
   animation-delay: 0s;
   /* max-width: 150px; */
   width: 100%;
 }
 
-.counter-block:nth-child(2) h2,
+.counter-block:nth-child(2) .counter-num,
 .counter-block:nth-child(2) p {
   animation-delay: 0.25s;
   /* margin: 0 auto; */
@@ -1733,7 +1746,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
   width: 100%;
 }
 
-.counter-block:nth-child(3) h2,
+.counter-block:nth-child(3) .counter-num,
 .counter-block:nth-child(3) p {
   animation-delay: 0.5s;
   /* margin-left: auto; */
@@ -2096,7 +2109,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
   justify-content: space-between;
 }
 
-.we-are-proud .wap-text h5 {
+.we-are-proud .wap-text h3 {
   font-family: var(--font-aspekta);
   font-size: 28px;
   line-height: 95%;
@@ -2173,8 +2186,8 @@ section#content-inner-resources .home-bestselling-products__viewport {
   justify-content: space-between;
 }
 
-.we-are-proud-company .wap-text h5,
-.we-are-proud-company-card .wap-text h5 {
+.we-are-proud-company .wap-text h3,
+.we-are-proud-company-card .wap-text h3 {
   font-family: var(--font-aspekta);
   font-size: 28px;
   line-height: 95%;
@@ -3647,6 +3660,16 @@ section#content-inner-resources .home-bestselling-products__viewport {
 
 .shop-product-card__content {
   padding: 15px;
+  /* Card fills the row height; description grows, price + button stay
+     pinned to the bottom so every card's button lines up in a row. */
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.shop-product-card__bottom {
+  margin-top: auto;
+  padding-top: 20px;
 }
 
 .shop-product-card__image {
@@ -3696,6 +3719,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
 }
 
 .shop-product-card__description {
+  flex: 1 1 auto;
   max-width: 285px;
   margin-top: 5px;
   color: #333;
@@ -3705,7 +3729,7 @@ section#content-inner-resources .home-bestselling-products__viewport {
 
 .shop-product-card__price {
   color: #111;
-  margin-top: 20px;
+  margin-top: 0;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: 1.13px;

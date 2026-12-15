@@ -33,7 +33,7 @@ export default function LikeWhatYouSee({ id, data, stats }) {
     const section = sectionRef.current;
     if (!section) return;
 
-    const headings = section.querySelectorAll(".counter-block h2");
+    const headings = section.querySelectorAll(".counter-block .counter-num");
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -86,7 +86,7 @@ export default function LikeWhatYouSee({ id, data, stats }) {
           <div className="counter-wrap">
               {stats?.map((item) => (
                 <div className="counter-block" key={item.id}>
-                  <h2>{item?.numbertext}</h2>
+                  <div className="counter-num">{item?.numbertext}</div>
                   <p>{item?.textbelownumber}</p>
                 </div>
               ))}

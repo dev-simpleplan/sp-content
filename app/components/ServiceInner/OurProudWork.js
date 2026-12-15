@@ -56,7 +56,7 @@ export default function OurProudWork({ id, data }) {
                   <div className="card-details">
                     <div className="wap-text">
                       <div className="wap-text-left">
-                        <h5>{card.title}</h5>
+                        <h3>{card.title}</h3>
                         <p>{card.description?.[0]?.children?.[0]?.text}</p>
                       </div>
                     </div>

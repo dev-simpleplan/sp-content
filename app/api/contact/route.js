@@ -14,6 +14,11 @@ const ALLOWED_TYPES = [
 ];
 
 export async function POST(request) {
+  if (!TOKEN) {
+    console.error("contact route: STRAPI_API_TOKEN is not set");
+    return Response.json({ error: "Form is not configured" }, { status: 500 });
+  }
+
   try {
     const fd = await request.formData();
     const get = (key) => (fd.get(key) || "").toString().trim();

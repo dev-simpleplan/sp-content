@@ -10,6 +10,8 @@ import Footer from './components/Footer';
 import AnimationProvider from "./components/AnimationProvider"
 import SideRailVisibilityWatcher from "./components/SideRailVisibilityWatcher";
 import ExternalLinks from "./components/ExternalLinks";
+import SelectionColorWatcher from "./components/SelectionColorWatcher";
+import NoWidowText from "./components/NoWidowText";
 import { PreFooterProvider } from "./context/PreFooterContext";
 
 const aspekta = localFont({
@@ -45,6 +47,8 @@ export default function RootLayout({ children }) {
         <link rel="shortcut icon" href="../public/images/favicon20.png" type="image/x-icon" />
       </head>
       <body suppressHydrationWarning>
+        <SelectionColorWatcher />
+        <NoWidowText />
         <LoaderHost />
         <ExternalLinks />
         <SideRailVisibilityWatcher />

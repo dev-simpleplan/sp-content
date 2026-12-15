@@ -157,9 +157,9 @@ export default function HowThisShowsUp({ id, data }) {
           </div>
 
           <div className="htsu-foot">
-            <h6 className="reveal-heading htsu-quote">
+            <p className="reveal-heading htsu-quote">
               {data?.below_title}
-            </h6>
+            </p>
 
             <Link
               href={data?.cta_link || "#!"}

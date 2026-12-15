@@ -250,9 +250,9 @@ export default function C14({ id, data }) {
             >
               {/* Column Heading */}
               {heading && (
-                <h5 className="work-c14__heading fill-bg-para-color">
+                <h2 className="work-c14__heading fill-bg-para-color">
                   {getText(heading)}
-                </h5>
+                </h2>
               )}
 
               {/* Result / Stats Column */}

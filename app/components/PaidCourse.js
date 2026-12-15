@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getImageUrl } from "./getImageUrl";
+import { useVideoAutoPause } from "../lib/useVideoAutoPause";
 
 const CHECK_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -30,10 +31,60 @@ function Arrow() {
 
 export default function PaidCourse({ id, data }) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const mediaRef = useRef(null);
+  const iframeRef = useRef(null);
+  const timeRef = useRef(0); // latest playback time reported by the player
+  const [resumeAt, setResumeAt] = useState(0); // where the next play starts
+
+  const videoId = data ? getYoutubeId(data.videourl) : "";
+
+  // Paused / finished inside the player: go back to the thumbnail instead of
+  // leaving a frozen frame. The player reports its time, so play continues
+  // from where it stopped.
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+
+    const onMessage = (e) => {
+      if (e.source !== iframeRef.current?.contentWindow) return;
+      let d = e.data;
+      if (typeof d === "string") {
+        try {
+          d = JSON.parse(d);
+        } catch {
+          return;
+        }
+      }
+      if (!d) return;
+
+      if (d.event === "infoDelivery" && typeof d.info?.currentTime === "number") {
+        timeRef.current = d.info.currentTime;
+      }
+      const state =
+        d.event === "onStateChange" ? d.info : d.info?.playerState;
+      if (state === 2) {
+        setResumeAt(Math.floor(timeRef.current));
+        setIsPlaying(false);
+      }
+      if (state === 0) {
+        timeRef.current = 0;
+        setResumeAt(0);
+        setIsPlaying(false);
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [isPlaying]);
+
+  // Scrolled out of view: stop; the visitor presses play to continue.
+  useVideoAutoPause(mediaRef, () => {
+    if (!isPlaying) return;
+    setResumeAt(Math.floor(timeRef.current));
+    setIsPlaying(false);
+  });
 
   if (!data) return null;
 
-  const videoId = getYoutubeId(data.videourl);
   const blocks = data.description || [];
   const heading = blocks.find((block) => block.type === "heading");
   const rest = blocks.filter((block) => block !== heading);
@@ -45,10 +96,17 @@ export default function PaidCourse({ id, data }) {
           <h2 className="reveal-heading">{data.title}</h2>
 
           <div className="paid-course__card">
-            <div className="paid-course__media">
+            <div ref={mediaRef} className="paid-course__media">
               {isPlaying && videoId ? (
                 <iframe
-                  src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                  ref={iframeRef}
+                  onLoad={() =>
+                    iframeRef.current?.contentWindow?.postMessage(
+                      JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
+                      "*"
+                    )
+                  }
+                  src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&enablejsapi=1&start=${resumeAt}`}
                   allow="autoplay; encrypted-media; fullscreen"
                   allowFullScreen
                   title={getText(heading) || data.title}

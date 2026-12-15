@@ -32,7 +32,7 @@ function FooterLink({ link }) {
     <a href={href} {...getLinkProps(href)} className={styles.spFooterLink}>
       <span className={styles.spFooterTextWrap}>
         <span className={styles.spFooterText1}>{link.item_name}</span>
-        <span className={styles.spFooterText2}>{link.item_name}</span>
+        <span className={styles.spFooterText2} aria-hidden="true">{link.item_name}</span>
       </span>
     </a>
   );

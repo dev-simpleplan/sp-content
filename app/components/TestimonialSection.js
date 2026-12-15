@@ -35,7 +35,7 @@ export default function TestimonialSection({
       {t.user_image && (
         <div className="author-img">
           <img
-            src={getImageUrl(t.user_image)}
+            src={getImageUrl(t.user_image, undefined, 240)}
             alt={t.user_name || "Author"}
             className="img"
           />
@@ -133,7 +133,7 @@ export default function TestimonialSection({
                     {!productVariant && t.user_image && (
                       <div className="author-img">
                         <img
-                          src={getImageUrl(t.user_image)}
+                          src={getImageUrl(t.user_image, undefined, 240)}
                           alt={t.user_name}
                           className="img"
                         />

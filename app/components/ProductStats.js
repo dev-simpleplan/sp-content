@@ -90,9 +90,9 @@ export default function ProductStats({ id, stats = [] }) {
         <div className="counter-wrap">
           {stats.map((item) => (
             <div className="counter-block" key={item.id}>
-              <h2 data-counter-value>
+              <div className="counter-num" data-counter-value>
                 {item?.numbertext ?? item?.number}
-              </h2>
+              </div>
               <p className="split-reveal">{item?.textbelownumber ?? item?.text}</p>
             </div>
           ))}

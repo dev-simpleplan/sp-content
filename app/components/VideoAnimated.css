@@ -84,11 +84,18 @@
   background-position: center;
 }
 
-.va-play-btn {
+/* Mute + play/pause sit together in the bottom-right corner. */
+.va-controls {
   position: absolute;
   right: clamp(12px, 2.2vw, 32px);
   bottom: clamp(12px, 2.2vw, 32px);
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.va-ctrl-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,18 +110,23 @@
   transition: transform 0.2s ease;
 }
 
-.va-play-btn:hover {
+.va-ctrl-btn:hover {
   transform: scale(1.08);
 }
 
-.va-play-btn:focus-visible {
+.va-ctrl-btn:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
 
-.va-play-btn svg {
+.va-ctrl-btn svg {
   width: 40%;
   height: 40%;
+}
+
+/* The whole picture is a play/pause target. */
+.va-inner {
+  cursor: pointer;
 }
 
 /* Portrait screens: a full-screen crop would show a thin slice of the video,

@@ -125,14 +125,18 @@ export default function ShopProductGrid({ id, products = [], categories = [] }) 
                 <p className="shop-product-card__description">
                   {product.short_description}
                 </p>
-                <p className="shop-product-card__price">{product.price}</p>
-                <a
-                  href={product.redirection_link || "#"}
-                  className="shop-product-card__cta"
-                >
-                  <span>View Product</span>
-                  <Arrow />
-                </a>
+                <div className="shop-product-card__bottom">
+                  {product.price && (
+                    <p className="shop-product-card__price">{product.price}</p>
+                  )}
+                  <a
+                    href={product.redirection_link || "#"}
+                    className="shop-product-card__cta"
+                  >
+                    <span>View Product</span>
+                    <Arrow />
+                  </a>
+                </div>
                 </div>
               </article>
             ))}

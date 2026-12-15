@@ -36,7 +36,7 @@ export default function ServiceWeAreProud({ id, data }) {
                       </div>
                       <div className="wap-text">
                         <div className="wap-text-left">
-                          <h5>{card.client_name}</h5>
+                          <h3>{card.client_name}</h3>
                           <p>{card.client_description?.[0]?.children?.[0]?.text}</p>
                         </div>
                         <div className="ap-text-right">

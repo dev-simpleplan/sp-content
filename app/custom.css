@@ -417,7 +417,7 @@
   display: block;
   max-width: 210px;
   max-height: 50px;
-  filter: brightness(0) invert(1);
+  /* filter: brightness(0) invert(1); */
   display: block;
 }
 

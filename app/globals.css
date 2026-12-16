@@ -691,11 +691,20 @@ section.open-position .op-list.gap-left {
   padding-right: 0;
 }
 
+/* The clip is a square. It covers the whole screen; only on narrow portrait
+   screens, where covering would crop the wordmark (~82% of the clip's width),
+   is it fitted inside instead (same black as .loading, so no visible bars). */
 .loadingVideo {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
+}
+
+@media (max-aspect-ratio: 82/100) {
+  .loadingVideo {
+    object-fit: contain;
+  }
 }
 
 .loadingFade {

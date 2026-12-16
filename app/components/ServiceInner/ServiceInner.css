@@ -772,3 +772,18 @@ section.we-are-proud-section {
         gap: 0;
     }
 }
+
+@media (max-width: 480px) {
+    /* The banner has no bottom padding on phones, so the CTA touched the video. */
+    .home-banner-in.service-inner {
+        padding-bottom: 32px;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Keep list bullets inside the card. At 16px they stuck out past its left
+       edge, so bullets of the card underneath showed beside the stacked card. */
+    .we-are-proud-section .fw-right-bottom .fw-points-wrap ul {
+        padding-left: 20px;
+    }
+}

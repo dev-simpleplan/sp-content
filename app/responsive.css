@@ -595,6 +595,10 @@
     flex: 0;
     min-height: 300px;
     gap: 30px;
+    /* Safari derives the width from min-height x aspect-ratio (632px on a
+       390px screen), which made the whole page scroll sideways. */
+    aspect-ratio: auto;
+    width: 100%;
   }
 
   .we-are-proud-in .fold-wrap .left {
@@ -1177,4 +1181,101 @@
     width: 100%;
   }
 
+}
+
+/* ── Phones: stacked cards ───────────────────────────────────────────────
+   The cards keep pinning and covering each other. components/MobileCardStack.js
+   sets each card's `top` and `min-height` so tall cards can be read in full
+   and shorter ones still hide the card underneath. */
+@media screen and (max-width: 767px) {
+  .we-are-proud-in>* { --stack-top: 20px; }
+  .ttb-track>* { --stack-top: 90px; }
+  .ybl-track>* { --stack-top: 20px; }
+  .we-are-proud-in-company>* { --stack-top: 30px; }
+
+  .we-are-proud-in,
+  .ttb-track,
+  .ybl-track,
+  .we-are-proud-in-company {
+    gap: 0;
+  }
+
+  .we-are-proud-in>*,
+  .ttb-track>*,
+  .ybl-track>*,
+  .founders-section .ybl-track>*,
+  .we-are-proud-in-company>* {
+    box-sizing: border-box;
+    justify-content: flex-start;
+    background-color: var(--sp-red);
+    padding-top: 40px;
+  }
+
+  /* the card itself pins; a second pin inside it only fights with it */
+  .we-are-proud-in>a .fold-wrap {
+    position: relative;
+    top: auto;
+  }
+
+  .we-are-proud-in-company>a,
+  .we-are-proud-in-company>a:last-child {
+    height: auto;
+    margin-bottom: 0;
+  }
+
+  /* "How we do it" keeps its scroll animation: stack the steps in one grid
+     cell so the stage is as tall as the longest one instead of a fixed 300px. */
+  .standards-section {
+    align-items: flex-start;
+    padding-top: 80px;
+  }
+
+  .standards-section .cards-stage {
+    display: grid;
+    height: auto;
+    margin-top: 32px;
+    padding-bottom: 40px;
+  }
+
+  .standards-section .standards-card {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: start;
+    max-width: 100%;
+  }
+
+  .open-position {
+    padding-top: 72px;
+  }
+}
+
+/* Stacked card images are 200px on phones, so the details below fit on screen. */
+@media screen and (max-width: 767px) {
+  .we-are-proud-in .fold-wrap .left .wap-img {
+    position: relative;
+    height: 200px;
+    min-height: 200px;
+  }
+
+  .fold-wrap.hrzntl-scroll-company .left .wap-img {
+    flex: none;
+    height: 200px;
+    min-height: 0;
+  }
+
+  .fold-wrap.hrzntl-scroll-company .left .wap-img .img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .we-are-proud-in .fold-wrap .left .wap-img .img {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* room between the last stacked card and the next heading */
+  .we-are-proud-company {
+    padding-bottom: 64px;
+  }
 }

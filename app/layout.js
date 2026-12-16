@@ -12,6 +12,7 @@ import SideRailVisibilityWatcher from "./components/SideRailVisibilityWatcher";
 import ExternalLinks from "./components/ExternalLinks";
 import SelectionColorWatcher from "./components/SelectionColorWatcher";
 import NoWidowText from "./components/NoWidowText";
+import MobileCardStack from "./components/MobileCardStack";
 import { PreFooterProvider } from "./context/PreFooterContext";
 
 const aspekta = localFont({
@@ -31,8 +32,8 @@ const newsreader = Newsreader({
 });
 
 export const metadata = {
-  title: "SimplePlan Media | Award-Winning Branding &amp; Design Agency",
-  description: "We build brands that stands the test of time - From Branding, Web Design and Development to Marketing, we do it all!",
+  title: "SimplePlan Media | Award-Winning Branding & Design Agency",
+  description: "We build brands that stand the test of time - From Branding, Web Design and Development to Marketing, we do it all!",
 };
 
 
@@ -44,11 +45,12 @@ export default function RootLayout({ children }) {
       className={`${aspekta.variable} ${newsreader.variable}`}
     >
       <head>
-        <link rel="shortcut icon" href="../public/images/favicon20.png" type="image/x-icon" />
+        <link rel="shortcut icon" href="/images/favicon20.png" type="image/png" />
       </head>
       <body suppressHydrationWarning>
         <SelectionColorWatcher />
         <NoWidowText />
+        <MobileCardStack />
         <LoaderHost />
         <ExternalLinks />
         <SideRailVisibilityWatcher />

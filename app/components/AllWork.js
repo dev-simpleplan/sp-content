@@ -150,7 +150,7 @@ export default function AllWork() {
                     >
                         {activeCategory}
                         <div className="custom-select__arrow">
-                            <img src={arrowIcon.src}/>
+                            <img src={arrowIcon.src} alt="" />
                         </div>
                     </button>
 

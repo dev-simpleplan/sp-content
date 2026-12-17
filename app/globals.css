@@ -745,3 +745,13 @@ blockquote,
 figcaption {
   text-wrap: pretty;
 }
+
+/* Buttons built with <button class="custom-btn"> don't get the pointer that
+   links get from the global `a` rule (e.g. "Load more"). */
+.custom-btn:not(:disabled) {
+  cursor: pointer;
+}
+
+.custom-btn:disabled {
+  cursor: not-allowed;
+}

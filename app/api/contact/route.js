@@ -1,7 +1,8 @@
 // app/api/contact/route.js
 // Saves the /contact page form
 // into Strapi's form-details collection. The CV (if any) is uploaded to
-// Strapi first and linked to the entry. Uses its own write-enabled token
+// Strapi first and linked to the entry. After saving, the entry is also sent to
+// the Google Apps Script (sheet row + email); see GOOGLE_SCRIPT_URL/SECRET. Uses its own write-enabled token
 // (STRAPI_API_TOKEN) — the STRAPI_TOKEN used by the page routes is read-only.
 const STRAPI = process.env.STRAPI_URL || "http://72.61.235.119:1337";
 const TOKEN = process.env.STRAPI_API_TOKEN;
@@ -33,6 +34,7 @@ export async function POST(request) {
 
     // 1. Upload the CV, if one was attached
     let cvId = null;
+    let cvUrl = "";
     const file = fd.get("curriculum_vitae");
     if (file && typeof file === "object" && file.size > 0) {
       if (file.size > MAX_FILE_SIZE) {
@@ -56,6 +58,8 @@ export async function POST(request) {
         return Response.json({ error: "File upload failed" }, { status: 500 });
       }
       cvId = upJson?.[0]?.id ?? null;
+      const cvPath = upJson?.[0]?.url || "";
+      cvUrl = cvPath ? (cvPath.startsWith("http") ? cvPath : `${STRAPI}${cvPath}`) : "";
     }
 
     // 2. Create the entry
@@ -88,6 +92,30 @@ export async function POST(request) {
         { error: json?.error?.message || "Submission failed" },
         { status: res.status }
       );
+    }
+
+    // 3. Google Sheet + email (Apps Script). The lead is already in Strapi, so a
+    // failure here is only logged and the visitor still sees success.
+    if (process.env.GOOGLE_SCRIPT_URL) {
+      try {
+        const gs = await fetch(process.env.GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            ...data,
+            source: "website",
+            cv_url: cvUrl,
+            page_link: get("page_link"),
+            secret: process.env.GOOGLE_SCRIPT_SECRET,
+          }),
+          signal: AbortSignal.timeout(10000),
+        });
+        const out = await gs.json();
+        if (!out.ok) console.error("Sheet/email error:", out);
+      } catch (err) {
+        console.error("Sheet/email error:", err);
+      }
+    } else {
+      console.error("contact route: GOOGLE_SCRIPT_URL is not set, skipping sheet/email");
     }
 
     return Response.json({ success: true });

@@ -1,3 +1,4 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 const SHOP_API =
   "http://72.61.235.119:1337/api/shop?populate[shop_banner][populate]=*&populate[free_guide][populate]=*";
 
@@ -13,7 +14,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(payload);
+    return Response.json(payload, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("shop route error:", error);
     return Response.json({ error: "Unable to load shop content." }, { status: 500 });

@@ -111,9 +111,22 @@ export async function GET(request) {
       }
     }
 
+    // Full (non-range) 200 responses can be cached hard at the CDN so the
+    // function doesn't re-stream the same file on every visit. When the URL
+    // carries ?v= (updatedAt/hash — see getImageUrl) the URL changes whenever
+    // the file is replaced in Strapi, so it is safe to cache for a year. Without
+    // ?v= keep it to a day. Range (206) responses keep the short cache.
+    const hasVersion = !!searchParams.get("v");
+    const cacheControl =
+      upstream.status === 200 && !range
+        ? hasVersion
+          ? "public, max-age=31536000, s-maxage=31536000, immutable"
+          : "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800"
+        : "public, max-age=0, s-maxage=60, stale-while-revalidate=300";
+
     const headers = {
       "Content-Type": upstream.headers.get("content-type") || "application/octet-stream",
-      "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+      "Cache-Control": cacheControl,
       "Accept-Ranges": "bytes",
     };
     for (const name of ["content-length", "content-range"]) {

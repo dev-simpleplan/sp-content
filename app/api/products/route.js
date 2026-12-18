@@ -1,3 +1,4 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 const PRODUCTS_API = "http://72.61.235.119:1337/api/products";
 
 export async function GET() {
@@ -15,7 +16,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(payload);
+    return Response.json(payload, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("products route error:", error);
     return Response.json({ error: "Unable to load products." }, { status: 500 });

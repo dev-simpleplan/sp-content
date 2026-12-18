@@ -1,3 +1,4 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 const CONTENT_HEADER_API =
   "http://72.61.235.119:1337/api/content-header?populate[logo]=true&populate[header_menu][populate][mega_menu][populate][sub_pages]=true";
 
@@ -12,7 +13,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(await response.json());
+    return Response.json(await response.json(), { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("content-header route error:", error);
     return Response.json(

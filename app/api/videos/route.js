@@ -1,3 +1,4 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 const VIDEOS_API = "http://72.61.235.119:1337/api/videos";
 
 export async function GET() {
@@ -15,7 +16,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(payload);
+    return Response.json(payload, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("videos route error:", error);
     return Response.json({ error: "Unable to load videos." }, { status: 500 });

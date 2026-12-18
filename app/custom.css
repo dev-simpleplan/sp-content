@@ -777,6 +777,10 @@ section#content-inner-resources .home-bestselling-products__viewport {
 
 .home-bestselling-card__content > a {
   margin-top: auto;
+  /* The content box is a flex column, so a link would stretch to the full card
+     width (and its underline with it). Keep it as wide as its text. The
+     "View Product" button sets its own width: 100% below. */
+  align-self: flex-start;
 }
 
 .home-bestselling-card__rating {

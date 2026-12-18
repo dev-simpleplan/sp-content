@@ -63,6 +63,19 @@ export async function POST(request) {
     }
 
     // 2. Create the entry
+    const rawPageLink = get("page_link");
+    let pageLink = null;
+    if (rawPageLink) {
+      try {
+        const url = new URL(rawPageLink);
+        if (url.protocol === "http:" || url.protocol === "https:") {
+          pageLink = rawPageLink;
+        }
+      } catch {
+        // Ignore malformed page_link instead of blocking the lead submission.
+      }
+    }
+
     const data = {
       form_type: formType,
       name: get("name"),
@@ -72,6 +85,7 @@ export async function POST(request) {
       inquire_about: get("inquire_about") || null,
       what_need: get("what_need") || null,
       quick_brief_message: get("quick_brief_message") || null,
+      page_link: pageLink,
       ...(cvId && { curriculum_vitae: cvId }),
     };
 
@@ -104,7 +118,7 @@ export async function POST(request) {
             ...data,
             source: "website",
             cv_url: cvUrl,
-            page_link: get("page_link"),
+            page_link: pageLink || "",
             secret: process.env.GOOGLE_SCRIPT_SECRET,
           }),
           signal: AbortSignal.timeout(10000),

@@ -43,7 +43,7 @@ export default function ContactForm({ tab = "new-project" }) {
 
     const fd = new FormData();
     fd.set("form_type", FORM_TYPE);
-    // Which page the enquiry came from (goes to the sheet + email).
+    // Which page the enquiry came from (saved to Strapi + sent to sheet/email).
     fd.set("page_link", window.location.href);
     fd.set("name", name);
     fd.set("email", email);

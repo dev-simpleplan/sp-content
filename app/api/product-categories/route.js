@@ -1,3 +1,4 @@
+import { PUBLIC_API_CACHE } from "../../lib/cache-headers";
 const CATEGORIES_API = "http://72.61.235.119:1337/api/product-categories";
 
 export async function GET() {
@@ -12,7 +13,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(payload);
+    return Response.json(payload, { headers: PUBLIC_API_CACHE });
   } catch (error) {
     console.error("product categories route error:", error);
     return Response.json(

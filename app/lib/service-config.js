@@ -1,7 +1,7 @@
 export const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 
 export const SERVICE_INNER_POPULATE_QUERY =
-  "populate[service_inner_banner][populate]=*&populate[video_section][populate]=*&populate[philosphy][populate]=*&populate[what_we_deliver][populate][deliverables][populate]=*&populate[our_proud_work][populate][proud_work][populate]=*&populate[simple_choice][populate]=*&populate[testimonials_section][populate][testimonial_data][populate]=*&populate[ai_tools][populate]=*&populate[products_section][populate][products][populate]=*&populate[other_services][populate][related_services][populate]=*&populate[pre_footer][populate]=*";
+  "populate[seo_details][populate]=*&populate[service_inner_banner][populate]=*&populate[video_section][populate]=*&populate[philosphy][populate]=*&populate[what_we_deliver][populate][deliverables][populate]=*&populate[our_proud_work][populate][proud_work][populate]=*&populate[simple_choice][populate]=*&populate[testimonials_section][populate][testimonial_data][populate]=*&populate[ai_tools][populate]=*&populate[products_section][populate][products][populate]=*&populate[other_services][populate][related_services][populate]=*&populate[pre_footer][populate]=*";
 
 // Fetches the list of all published services (slug + title only) from
 // Strapi. Used by generateStaticParams() to know which pages to build,

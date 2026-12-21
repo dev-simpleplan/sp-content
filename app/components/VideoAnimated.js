@@ -12,17 +12,17 @@ export default function VideoAnimated({ id, data }) {
   const innerRef = useRef(null);
   const iframeRef = useRef(null);
 
-  // started: user has pressed play at least once (iframe stays mounted after).
+  // started: the video has played at least once (iframe stays mounted after).
   // isPlaying: video is meant to be playing; otherwise thumbnail + play icon.
   const [started, setStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  // Sound is ON by default once the visitor presses play; this is the
-  // visitor's own mute choice (button next to play/pause).
-  const [muted, setMuted] = useState(false);
+  // The video autoplays muted when the section scrolls into view; sound is only
+  // turned on by the visitor (speaker button next to play/pause).
+  const [muted, setMuted] = useState(true);
 
   const startedRef = useRef(false);
   const isPlayingRef = useRef(false);
-  const mutedRef = useRef(false);
+  const mutedRef = useRef(true);
   const playedRef = useRef(false); // YouTube has reported "playing"
 
   // ===============================
@@ -42,14 +42,14 @@ export default function VideoAnimated({ id, data }) {
       )?.[1] || ""
     : "";
 
-  // The iframe is only mounted after the visitor presses play, so it may start
-  // WITH sound (user gesture + allow="autoplay"). Everything YouTube would draw
+  // The iframe is mounted the first time the section comes into view. It starts
+  // muted (mute=1) because browsers block autoplay with sound. Everything YouTube would draw
   // on top of the picture is switched off here: controls=0 (control bar),
   // disablekb (keyboard shortcuts), fs=0 (fullscreen button),
   // iv_load_policy=3 (annotations), cc_load_policy=0 (captions), rel=0.
   // The player UI lives inside a cross-origin iframe, so it can't be styled or
   // hidden from our CSS/JS — these URL parameters are the supported way.
-  const YT_SRC = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=0&loop=1&playlist=${videoId}&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`;
+  const YT_SRC = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&modestbranding=1&rel=0&playsinline=1&enablejsapi=1`;
 
   const postCmd = (func) => {
     iframeRef.current?.contentWindow?.postMessage(
@@ -162,8 +162,8 @@ export default function VideoAnimated({ id, data }) {
         return;
       }
 
-      // Still not playing after ~5s — most likely the browser refused to
-      // start it with sound (strict autoplay rules, e.g. Safari): fall back to
+      // Still not playing after ~5s with sound turned on — most likely the
+      // browser refused to play it with sound (strict autoplay rules, e.g. Safari): fall back to
       // muted playback so the video still plays;
       // the visitor can turn sound on with the speaker button.
       if (tries === 14 && !mutedRef.current) {
@@ -233,14 +233,18 @@ export default function VideoAnimated({ id, data }) {
       return () => ctx.revert();
     });
 
-    // Leaving the section pauses the video (and brings the thumbnail back).
-    // Coming back does NOT auto-play: the visitor presses play again.
-    const audioTrigger = ScrollTrigger.create({
+    // In view: autoplay (muted the first time). Out of view: pause, which also
+    // silences it. If the visitor had turned sound on, it stays on when they
+    // come back.
+    const viewTrigger = ScrollTrigger.create({
       trigger: sectionRef.current,
       start: "top 70%",
       end: "bottom 30%",
       onToggle: (self) => {
-        if (!self.isActive && startedRef.current && isPlayingRef.current) {
+        if (!videoId) return;
+        if (self.isActive) {
+          if (!isPlayingRef.current) resume();
+        } else if (startedRef.current && isPlayingRef.current) {
           pause();
         }
       },
@@ -248,10 +252,10 @@ export default function VideoAnimated({ id, data }) {
 
     return () => {
       mm.revert();
-      audioTrigger.kill();
+      viewTrigger.kill();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [videoId]);
 
   return (
     <section
@@ -315,39 +319,37 @@ export default function VideoAnimated({ id, data }) {
             )}
 
             <div className="va-controls" onClick={(e) => e.stopPropagation()}>
-              {started && (
-                <button
-                  type="button"
-                  className="va-ctrl-btn"
-                  onClick={toggleMute}
-                  aria-label={muted ? "Unmute" : "Mute"}
-                  aria-pressed={muted}
-                >
-                  {muted ? (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M3 9v6h4l5 4V5L7 9H3z" />
-                      <path
-                        d="M16 9l5 6M21 9l-5 6"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                    </svg>
-                  ) : (
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M3 9v6h4l5 4V5L7 9H3z" />
-                      <path
-                        d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                    </svg>
-                  )}
-                </button>
-              )}
+              <button
+                type="button"
+                className="va-ctrl-btn"
+                onClick={toggleMute}
+                aria-label={muted ? "Unmute" : "Mute"}
+                aria-pressed={muted}
+              >
+                {muted ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                    <path
+                      d="M16 9l5 6M21 9l-5 6"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 9v6h4l5 4V5L7 9H3z" />
+                    <path
+                      d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      fill="none"
+                    />
+                  </svg>
+                )}
+              </button>
 
               <button
                 type="button"

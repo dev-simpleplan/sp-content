@@ -40,7 +40,11 @@ export async function POST(request) {
   const response = NextResponse.json({ ok: true, redirectTo });
   response.cookies.set(COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    // Secure only over HTTPS: Safari drops Secure cookies on http://localhost,
+    // which made the password screen come back again and again.
+    secure:
+      (request.headers.get("x-forwarded-proto") || new URL(request.url).protocol)
+        .startsWith("https"),
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,

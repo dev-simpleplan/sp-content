@@ -2,7 +2,7 @@
 export const STRAPI_BASE_URL = "http://72.61.235.119:1337";
 
 export const WORK_INNER_POPULATE_QUERY =
-  "populate[work_inner][populate]=*&populate[own_story][populate]=*&populate[pre_footer][populate]=*";
+  "populate[work_inner][populate]=*&populate[own_story][populate]=*&populate[pre_footer][populate]=*&populate[seo_details][populate]=*";
 
 // Fetches slug + title for every published Work — used by
 // generateStaticParams() (to know which pages to build) and

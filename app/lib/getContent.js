@@ -20,6 +20,7 @@ export async function getContent(slug) {
     "populate[more_videos][populate][video_playlist][populate]": "*",
     "populate[frameworks_resources][populate][resources][populate]": "*",
     "populate[pre_footer][populate]": "*",
+    "populate[seo_details][populate]": "*",
   });
 
   const response = await fetch(`${STRAPI_URL}?${query}`, { cache: "no-store" });

@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import ContentInnerTemplate from "../../components/templates/ContentInnerTemplate";
 import { getContent } from "../../lib/getContent";
+import { getSeoMetadata } from "../../lib/seo";
 
 export const dynamicParams = true;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  return { title: `${slug.replaceAll("-", " ")} — sp-content` };
+  return getSeoMetadata("videos", { slug, fallback: { title: `${slug.replaceAll("-", " ")} — sp-content` } });
 }
 
 export default async function ContentInnerPage({ params }) {

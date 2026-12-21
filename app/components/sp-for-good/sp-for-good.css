@@ -355,6 +355,14 @@ section.home-banner.sp-for-good .custom-banner-img {
     cursor: default;
 }
 
+/* While sending, the button is disabled: keep it dark on hover, otherwise the
+   generic .custom-btn:hover (transparent + white text) hides the label. */
+.pf-submit-btn:disabled:hover {
+    background-color: #111111;
+    border-color: #111111;
+    color: #fff;
+}
+
 .pf-submit-arrow {
     display: inline-flex;
     transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
